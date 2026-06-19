@@ -1,0 +1,48 @@
+{
+  "name": "@atlas/root",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Atlas Worlds - Enterprise-grade AI World Models Platform",
+  "license": "Apache-2.0",
+  "author": "Atlas Worlds Contributors",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/ChaitanyaJoshi1769/WorldAI.git"
+  },
+  "workspaces": [
+    "apps/*",
+    "services/*",
+    "packages/*",
+    "research/*"
+  ],
+  "scripts": {
+    "install:all": "pnpm install",
+    "build": "pnpm -r build",
+    "dev": "pnpm -r --parallel dev",
+    "test": "pnpm -r test",
+    "test:coverage": "pnpm -r test:coverage",
+    "lint": "pnpm -r lint",
+    "format": "pnpm -r format",
+    "type-check": "pnpm -r type-check",
+    "docker:build": "pnpm -r docker:build",
+    "docker:push": "pnpm -r docker:push",
+    "clean": "pnpm -r clean && rm -rf node_modules",
+    "db:migrate": "cd services/auth && pnpm db:migrate",
+    "db:seed": "cd services/auth && pnpm db:seed",
+    "precommit": "pnpm lint && pnpm type-check",
+    "docs:build": "cd apps/docs && pnpm build",
+    "docs:dev": "cd apps/docs && pnpm dev"
+  },
+  "devDependencies": {
+    "@typescript-eslint/eslint-plugin": "^7.0.0",
+    "@typescript-eslint/parser": "^7.0.0",
+    "eslint": "^8.56.0",
+    "prettier": "^3.2.5",
+    "turbo": "^1.11.3",
+    "typescript": "^5.3.3"
+  },
+  "engines": {
+    "node": ">=20.0.0",
+    "pnpm": ">=8.0.0"
+  }
+}

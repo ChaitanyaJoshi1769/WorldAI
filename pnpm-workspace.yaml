@@ -1,0 +1,15 @@
+packages:
+  - 'apps/*'
+  - 'services/*'
+  - 'packages/*'
+  - 'research/*'
+
+catalogs:
+  '@atlas':
+    auth: 'workspace:*'
+    shared: 'workspace:*'
+    config: 'workspace:*'
+    utilities: 'workspace:*'
+    ui: 'workspace:*'
+    sdk: 'workspace:*'
+    cli: 'workspace:*'
