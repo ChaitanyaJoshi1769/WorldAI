@@ -1,27 +1,24 @@
 """Main FastAPI application for Auth Service."""
 
+import logging
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.middleware.gzip import GZIPMiddleware
 from contextlib import asynccontextmanager
 
 from auth.config import get_settings
-from auth.database import engine
-from auth.models import Base
 from auth.routes import router
 
 settings = get_settings()
+logger = logging.getLogger(__name__)
 
 
 @asynccontextmanager
 async def lifespan(app: FastAPI):
     """Application lifespan context manager."""
-    # Startup
-    Base.metadata.create_all(bind=engine)
-    print("✓ Database tables created")
+    logger.info("Atlas Auth Service starting up")
     yield
-    # Shutdown
-    print("✗ Shutting down")
+    logger.info("Atlas Auth Service shutting down")
 
 
 def create_app() -> FastAPI:

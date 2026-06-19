@@ -1,13 +1,11 @@
 """Database models for Auth Service."""
 
-from sqlalchemy import Column, String, Boolean, DateTime, UUID, ForeignKey, Text, Enum, func
-from sqlalchemy.ext.declarative import declarative_base
+from sqlalchemy import Column, String, Boolean, DateTime, UUID, ForeignKey, Text, Enum, func, JSON, CheckConstraint
 from sqlalchemy.orm import relationship
 from datetime import datetime
 import uuid
 import enum
-
-Base = declarative_base()
+from auth.database import Base
 
 
 class UserRole(str, enum.Enum):
@@ -115,3 +113,70 @@ class APIKey(Base):
 
     def __repr__(self):
         return f"<APIKey {self.key_preview}>"
+
+
+class OrganizationMember(Base):
+    """Organization membership model."""
+    __tablename__ = "organization_members"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
+    organization_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=False, index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    role = Column(String(50), default="member", nullable=False)
+    joined_at = Column(DateTime(timezone=True), default=func.now(), nullable=False)
+    invited_by = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True)
+    invited_at = Column(DateTime(timezone=True), nullable=True)
+    accepted_at = Column(DateTime(timezone=True), nullable=True)
+
+    def __repr__(self):
+        return f"<OrganizationMember {self.organization_id} -> {self.user_id}>"
+
+
+class PasswordResetToken(Base):
+    """Password reset token model."""
+    __tablename__ = "password_reset_tokens"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    token_hash = Column(String(255), unique=True, nullable=False, index=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    used_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), nullable=False)
+
+    def __repr__(self):
+        return f"<PasswordResetToken {self.user_id}>"
+
+
+class EmailVerificationToken(Base):
+    """Email verification token model."""
+    __tablename__ = "email_verification_tokens"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="CASCADE"), nullable=False, index=True)
+    email = Column(String(255), nullable=False)
+    token_hash = Column(String(255), unique=True, nullable=False, index=True)
+    expires_at = Column(DateTime(timezone=True), nullable=False, index=True)
+    verified_at = Column(DateTime(timezone=True), nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), nullable=False)
+
+    def __repr__(self):
+        return f"<EmailVerificationToken {self.user_id}>"
+
+
+class AuditLog(Base):
+    """Audit log model for tracking changes."""
+    __tablename__ = "audit_logs"
+
+    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4, index=True)
+    user_id = Column(UUID(as_uuid=True), ForeignKey("users.id", ondelete="SET NULL"), nullable=True, index=True)
+    organization_id = Column(UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="SET NULL"), nullable=True, index=True)
+    action = Column(String(255), nullable=False)
+    resource_type = Column(String(255), nullable=False)
+    resource_id = Column(UUID(as_uuid=True), nullable=True)
+    changes = Column(JSON, nullable=True)
+    ip_address = Column(String(45), nullable=True)
+    user_agent = Column(Text, nullable=True)
+    created_at = Column(DateTime(timezone=True), default=func.now(), nullable=False, index=True)
+
+    def __repr__(self):
+        return f"<AuditLog {self.action} on {self.resource_type}>"
