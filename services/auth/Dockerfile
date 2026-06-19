@@ -6,20 +6,22 @@ WORKDIR /app
 RUN apt-get update && apt-get install -y \
     gcc \
     postgresql-client \
+    curl \
     && rm -rf /var/lib/apt/lists/*
 
 # Install Python dependencies
 COPY pyproject.toml poetry.lock* ./
-RUN pip install poetry && \
+RUN pip install --no-cache-dir poetry && \
     poetry config virtualenvs.create false && \
-    poetry install --no-dev
+    poetry install $(if [ "$ENVIRONMENT" = "production" ]; then echo "--no-dev"; fi)
 
 # Copy application code
-COPY auth/ ./auth/
+COPY . .
 
-# Health check
-HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
-    CMD python -c "import requests; requests.get('http://localhost:8001/health')"
+# Run migrations and start application
+EXPOSE 8001
 
-# Run application
+HEALTHCHECK --interval=30s --timeout=10s --start-period=5s --retries=3 \
+    CMD curl -f http://localhost:8001/health || exit 1
+
 CMD ["python", "-m", "uvicorn", "auth.main:app", "--host", "0.0.0.0", "--port", "8001"]
