@@ -1,0 +1,63 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: world-models
+  namespace: default
+  labels:
+    app: world-models
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app: world-models
+  template:
+    metadata:
+      labels:
+        app: world-models
+      annotations:
+        prometheus.io/scrape: "true"
+        prometheus.io/port: "8005"
+    spec:
+      containers:
+      - name: world-models
+        image: atlasworlds/world-models:latest
+        imagePullPolicy: IfNotPresent
+        ports:
+        - containerPort: 8005
+          name: http
+        env:
+        - name: NODE_ENV
+          value: "production"
+        - name: DATABASE_URL
+          valueFrom:
+            secretKeyRef:
+              name: world-models-secret
+              key: database-url
+        - name: STORAGE_URL
+          value: "http://storage:8004"
+        resources:
+          requests:
+            memory: "512Mi"
+            cpu: "500m"
+            nvidia.com/gpu: "0"
+          limits:
+            memory: "2Gi"
+            cpu: "2000m"
+            nvidia.com/gpu: "1"
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: world-models
+  namespace: default
+  labels:
+    app: world-models
+spec:
+  ports:
+  - port: 8005
+    targetPort: 8005
+    protocol: TCP
+    name: http
+  selector:
+    app: world-models
+  type: ClusterIP
